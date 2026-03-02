@@ -7,6 +7,11 @@
 
 namespace RATags
 {
+	namespace SetByCaller
+	{
+		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Projectile);	
+	}
+	
 	namespace RAAbilities
 	{
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(ActivateOnGiven);
@@ -22,6 +27,15 @@ namespace RATags
 		namespace Enemy
 		{
 			UE_DECLARE_GAMEPLAY_TAG_EXTERN(HitReact);
+			
+			UE_DECLARE_GAMEPLAY_TAG_EXTERN(MeleeTraceHit);
+		}
+		
+		namespace Player
+		{
+			UE_DECLARE_GAMEPLAY_TAG_EXTERN(HitReact);
+			
+			UE_DECLARE_GAMEPLAY_TAG_EXTERN(Death);
 		}
 	}
 }

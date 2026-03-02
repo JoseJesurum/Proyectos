@@ -5,6 +5,11 @@
 
 namespace RATags
 {
+	namespace SetByCaller
+	{
+		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Projectile, "RATags.SetByCaller.Projectile", "Tag for Set By Caller magnitude for Projectiles")	
+	}
+	
 	namespace RAAbilities
 	{
 		UE_DEFINE_GAMEPLAY_TAG_COMMENT(ActivateOnGiven, "RATags.RAAbilities.ActivateOnGiven", "Tag for abilities that should activate immediately once given")
@@ -16,10 +21,21 @@ namespace RATags
 	namespace Events
 	{
 		UE_DEFINE_GAMEPLAY_TAG_COMMENT(KillScored, "RATags.Events.KillScored", "Tag for the KillScored event.")
+		
 		namespace Enemy
 		{
 			UE_DEFINE_GAMEPLAY_TAG_COMMENT(HitReact, "RATags.Events.Enemy.HitReact", "Tag for enemy hit react event")
+			
+			UE_DEFINE_GAMEPLAY_TAG_COMMENT(MeleeTraceHit, "RATags.Events.Enemy.MeleeTraceHit", "Tag for enemy melee trace hit")
 		}
-	}
-}
+
+		namespace Player
+		{
+			UE_DEFINE_GAMEPLAY_TAG_COMMENT(HitReact, "RATags.Events.Player.HitReact", "Tag for player hit react event")
+			
+			UE_DEFINE_GAMEPLAY_TAG_COMMENT(Death, "RATags.Events.Player.Death", "Tag for player death event")
+		}
+}	}
+
+
 

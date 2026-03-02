@@ -55,15 +55,17 @@ void URA_AbilitySystemComponent::AddToAbilityLevel(TSubclassOf<UGameplayAbility>
 
 void URA_AbilitySystemComponent::HandleAutoActivatedAbility(const FGameplayAbilitySpec& AbilitySpec)
 {
-	if (!AbilitySpec.Ability) return; // Ensure the ability is valid
+	if (!AbilitySpec.Ability) return;
 
-	for (const FGameplayTag& Tag : AbilitySpec.Ability->GetAssetTags())
+	// 0) Tags definidas no asset (Blueprint) em "Ability Tags"
+	const FGameplayTagContainer& AbilityTags = AbilitySpec.Ability->GetAssetTags();
+
+	// 1) Tags dinâmicas do spec (caso atribuas tags no GiveAbility)
+	const FGameplayTagContainer& DynamicTags = AbilitySpec.GetDynamicSpecSourceTags();
+
+	if (AbilityTags.HasTagExact(RATags::RAAbilities::ActivateOnGiven) ||
+		DynamicTags.HasTagExact(RATags::RAAbilities::ActivateOnGiven))
 	{
-		if (Tag.MatchesTagExact(RATags::RAAbilities::ActivateOnGiven))
-		{
-			TryActivateAbility(AbilitySpec.Handle);
-
-			return;
-		}
+		TryActivateAbility(AbilitySpec.Handle);
 	}
 }

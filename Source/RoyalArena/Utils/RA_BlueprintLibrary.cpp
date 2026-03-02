@@ -2,8 +2,12 @@
 
 
 #include "RA_BlueprintLibrary.h"
+
+#include "AbilitySystemBlueprintLibrary.h"
 #include "Kismet/GameplayStatics.h"
 #include "../Characters/RA_BaseCharacter.h"
+#include "RoyalArena/AbilitySystem/RA_AttributeSet.h"
+#include "RoyalArena/GameplayTags/RATags.h"
 
 EHitDirection URA_BlueprintLibrary::GetHitDirection(const FVector& TargetForward, const FVector& ToInstigator)
 {
@@ -83,4 +87,37 @@ FClosestActorWithTagResult URA_BlueprintLibrary::FindClosestActorWithTag(UObject
 	Result.Distance = ClosestDistance;
 
 	return Result;
+}
+
+void URA_BlueprintLibrary::SendDamageEventToPlayer(AActor* Target, const TSubclassOf<UGameplayEffect>& DamageEffect, FGameplayEventData& Payload, const FGameplayTag& DataTag, float Damage, UObject* OptionalParticleSystem)
+{
+	ARA_BaseCharacter* PlayerCharacter = Cast<ARA_BaseCharacter>(Target);
+	
+	if (!IsValid(PlayerCharacter)) return;
+	
+	if (!PlayerCharacter->IsAlive()) return;
+	
+	URA_AttributeSet* AttributeSet = Cast<URA_AttributeSet>(PlayerCharacter->GetAttributeSet());
+	
+	if (!IsValid(AttributeSet)) return;
+	
+	const bool bLethal = AttributeSet->GetHealth() - Damage <= 0.0f;	
+	
+	const FGameplayTag EventTag = bLethal ? RATags::Events::Player::Death : RATags::Events::Player::HitReact;
+	
+	Payload.OptionalObject = OptionalParticleSystem;
+	
+	UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(PlayerCharacter, EventTag, Payload);
+	
+	UAbilitySystemComponent* TargetASC = PlayerCharacter->GetAbilitySystemComponent();
+	
+	if (!IsValid(TargetASC)) return;
+	
+	FGameplayEffectContextHandle ContextHandle = TargetASC->MakeEffectContext();
+	
+	FGameplayEffectSpecHandle SpecHandle = TargetASC->MakeOutgoingSpec(DamageEffect, 1.f, ContextHandle);
+	
+	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, DataTag, -Damage);
+	
+	TargetASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
 }
