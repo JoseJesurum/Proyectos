@@ -4,6 +4,7 @@
 #include "GameFramework/Character.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
+#include "RoyalArena/Characters/RA_BaseCharacter.h"
 
 void ARA_PlayerController::SetupInputComponent()
 {
@@ -31,21 +32,21 @@ void ARA_PlayerController::SetupInputComponent()
 
 void ARA_PlayerController::Jump()
 {
-	if (!IsValid(GetCharacter())) return;
+	if (!IsValid(GetCharacter()) || !bIsAlive()) return;
 
 	GetCharacter()->Jump();
 }
 
 void ARA_PlayerController::StopJumping()
 {
-	if (!IsValid(GetCharacter())) return;
+	if (!IsValid(GetCharacter()) || !bIsAlive()) return;
 
 	GetCharacter()->StopJumping();
 }
 
 void ARA_PlayerController::Move(const FInputActionValue& Value)
 {
-	if (!IsValid(GetPawn())) return;
+	if (!IsValid(GetPawn()) || !bIsAlive()) return;
 
 	const FVector2D MovementVector = Value.Get<FVector2D>();
 
@@ -60,6 +61,8 @@ void ARA_PlayerController::Move(const FInputActionValue& Value)
 
 void ARA_PlayerController::Look(const FInputActionValue& Value)
 {
+	if (!bIsAlive()) return;
+	
 	const FVector2D LookAxisVector = Value.Get<FVector2D>();
 
 	AddYawInput(LookAxisVector.X);
@@ -89,10 +92,19 @@ void ARA_PlayerController::ActivateAbility(const FGameplayTag& AbilityTag) const
 	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetCharacter());
 
 	// Fix: Pass ASC directly to IsValid, no cast needed
-	if (!IsValid(ASC)) return;
+	if (!IsValid(ASC) || !bIsAlive()) return;
 
 	// Add your ability activation logic here
 
 	ASC->TryActivateAbilitiesByTag(AbilityTag.GetSingleTagContainer());
+}
+
+bool ARA_PlayerController::bIsAlive() const
+{
+	ARA_BaseCharacter* BaseCharacter = Cast<ARA_BaseCharacter>(GetPawn());
+	
+	if (!IsValid(BaseCharacter)) return false;
+	
+	return BaseCharacter->IsAlive();
 }
 
