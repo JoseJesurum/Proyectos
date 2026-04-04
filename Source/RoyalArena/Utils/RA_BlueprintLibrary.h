@@ -47,4 +47,9 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	static void SendDamageEventToPlayer(AActor* Target, const TSubclassOf<UGameplayEffect>& DamageEffect, UPARAM(ref) FGameplayEventData& Payload, const FGameplayTag& DataTag, float Damage, UObject* OptionalParticleSystem = nullptr);
+
+	UFUNCTION(BlueprintCallable, Category = "Royal|Abilities")
+    static TArray<AActor*> HitBoxOverlapTest(AActor* AvatarActor, float HitBoxRadius, float HitboxElevationOffset, float HitBoxForwardOffset = 0.f, bool bDrawDebugs = false);
+
+	static void DrawHitboxOverlapDebugs(const UObject* WorldContextObject, const TArray<FOverlapResult>& OverlapResults, const FVector& HitboxLocation, float HitBoxRadius);
 };

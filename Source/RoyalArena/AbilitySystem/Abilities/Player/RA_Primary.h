@@ -17,22 +17,16 @@ class ROYALARENA_API URA_Primary : public URA_GameplayAbility
 public:
 
 	UFUNCTION(BlueprintCallable, Category = "Royal|Abilities")
-	TArray<AActor*> HitBoxOverlapTest();
-
-	UFUNCTION(BlueprintCallable, Category = "Royal|Abilities")
 	void SendHitReactEventToActors(const TArray<AActor*>& ActorsHit);
 
-private:
-
-	void DrawHitboxOverlapDebugs(const TArray<FOverlapResult>& OverlapResults, const FVector& HitboxLocation) const;	
-
-	UPROPERTY(EditDefaultsOnly, Category = "Royal|Abilities", meta = (AllowPrivateAccess = "true"))
+protected:
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Royal|Abilities", meta = (AllowPrivateAccess = "true"))
 	float HitBoxRadius = 100.f;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Royal|Abilities", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Royal|Abilities", meta = (AllowPrivateAccess = "true"))
 	float HitBoxForwardOffset = 200.f;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Royal|Abilities", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Royal|Abilities", meta = (AllowPrivateAccess = "true"))
 	float HitBoxElevationOffset = 20.f;
-	
 };

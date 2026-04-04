@@ -6,6 +6,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "Kismet/GameplayStatics.h"
 #include "../Characters/RA_BaseCharacter.h"
+#include "Engine/OverlapResult.h"
 #include "RoyalArena/AbilitySystem/RA_AttributeSet.h"
 #include "RoyalArena/GameplayTags/RATags.h"
 
@@ -121,3 +122,82 @@ void URA_BlueprintLibrary::SendDamageEventToPlayer(AActor* Target, const TSubcla
 	
 	TargetASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
 }
+
+TArray<AActor*> URA_BlueprintLibrary::HitBoxOverlapTest(AActor* AvatarActor, float HitBoxRadius, float HitboxElevationOffset, float HitBoxForwardOffset, bool bDrawDebugs)
+{
+	if(!IsValid(AvatarActor)) return TArray<AActor*>();
+	
+	FCollisionQueryParams QueryParams;
+
+	FCollisionResponseParams ResponseParams;
+
+	ResponseParams.CollisionResponse.SetAllChannels(ECollisionResponse::ECR_Ignore);
+
+	ResponseParams.CollisionResponse.SetResponse(ECC_Pawn, ECR_Block);
+
+	TArray<FOverlapResult> OverlapResults;
+
+	FCollisionShape SphereShape = FCollisionShape::MakeSphere(HitBoxRadius);
+
+	const FVector Forward = AvatarActor->GetActorForwardVector() * HitBoxForwardOffset;
+
+	const FVector Location = AvatarActor->GetActorLocation() + Forward + FVector(0.f, 0.f, HitboxElevationOffset);
+
+	UWorld* World = GEngine->GetWorldFromContextObject(AvatarActor, EGetWorldErrorMode::LogAndReturnNull);
+	
+	if(!IsValid(World)) return TArray<AActor*>();
+	
+	World->OverlapMultiByChannel(
+		OverlapResults,
+		Location,
+		FQuat::Identity,
+		ECC_Visibility,
+		SphereShape,
+		QueryParams,
+		ResponseParams
+	);
+
+	TArray<AActor*> ActorsHit;
+
+	for (const FOverlapResult& Result : OverlapResults)
+	{
+		ARA_BaseCharacter* BaseCharacter = Cast<ARA_BaseCharacter>(Result.GetActor());
+
+		if (!IsValid(BaseCharacter)) continue;
+		
+		if (!BaseCharacter->IsAlive()) continue;
+		
+		ActorsHit.AddUnique(BaseCharacter);
+	}
+
+	if (bDrawDebugs)
+	{
+		DrawHitboxOverlapDebugs(AvatarActor, OverlapResults, Location, HitBoxRadius);
+	}
+
+	return ActorsHit;
+}
+
+void URA_BlueprintLibrary::DrawHitboxOverlapDebugs(const UObject* WorldContextObject, const TArray<FOverlapResult>& OverlapResults, const FVector& HitboxLocation, float HitBoxRadius)
+{
+	if (!IsValid(WorldContextObject)) return;
+	
+	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull);
+	
+	if(!IsValid(World)) return;
+	
+	DrawDebugSphere(World, HitboxLocation, HitBoxRadius, 16, FColor::Red, false, 3.f);
+
+	for (const FOverlapResult& Result : OverlapResults)
+	{
+		if (IsValid(Result.GetActor()))
+		{
+			FVector DebugLocation = Result.GetActor()->GetActorLocation();
+
+			DebugLocation.Z += 100.f;
+
+			DrawDebugSphere(World, DebugLocation, 30.f, 10, FColor::Green, false, 3.f);
+		}
+	}	
+}
+
