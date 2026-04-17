@@ -39,7 +39,7 @@ void ARA_Projectile::NotifyActorBeginOverlap(AActor* OtherActor)
 	
 	Payload.Target = PlayerCharacter;
 	
-	URA_BlueprintLibrary::SendDamageEventToPlayer(PlayerCharacter, DamageEffect, Payload, RATags::SetByCaller::Projectile, Damage);
+	URA_BlueprintLibrary::SendDamageEventToPlayer(PlayerCharacter, DamageEffect, Payload, RATags::SetByCaller::Projectile, Damage, RATags::None);
 		
 	SpawnImpactEffects();
 	

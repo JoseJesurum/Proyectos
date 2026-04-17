@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "../Characters/RA_BaseCharacter.h"
+#include "Net/UnrealNetwork.h"
 #include "RA_EnemyCharacter.generated.h"
 
 /**
@@ -29,6 +30,17 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
 	virtual UAttributeSet* GetAttributeSet() const override;
+	
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
+	
+	void StopMovementUntilLanded();
+	
+	// Knockback Stun
+	UFUNCTION(BlueprintCallable)
+    void ApplyKnockbackStun(float Duration);
+	
+	UFUNCTION(BlueprintPure)
+	bool IsStunned() const { return bIsStunned; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Royal|AI")
 	float AcceptanceRadius = 500.f;
@@ -39,6 +51,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Royal|AI")
 	float MaxAttackDelay = .5f;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Replicated)	
+	bool bIsBeingLaunched = false;
+
 protected:
 
 	virtual void BeginPlay() override;
@@ -46,6 +61,16 @@ protected:
 	virtual void HandleDeath() override;
 
 private:
+	
+	UFUNCTION()
+	void EnableMovementOnLanded(const FHitResult& Hit);
+	
+	UPROPERTY()
+	bool bIsStunned = false;
+
+	FTimerHandle StunTimerHandle;
+
+	void OnStunEnd();
 
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<URA_AbilitySystemComponent> AbilitySystemComponent;

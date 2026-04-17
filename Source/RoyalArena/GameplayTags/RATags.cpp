@@ -5,6 +5,8 @@
 
 namespace RATags
 {
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(None, "RATags.None", "None");
+	
 	namespace SetByCaller
 	{
 		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Projectile, "RATags.SetByCaller.Projectile", "Tag for Set By Caller magnitude for Projectiles")	
@@ -27,6 +29,8 @@ namespace RATags
 			UE_DEFINE_GAMEPLAY_TAG_COMMENT(HitReact, "RATags.Events.Enemy.HitReact", "Tag for enemy hit react event")
 			
 			UE_DEFINE_GAMEPLAY_TAG_COMMENT(MeleeTraceHit, "RATags.Events.Enemy.MeleeTraceHit", "Tag for enemy melee trace hit")
+			
+			UE_DEFINE_GAMEPLAY_TAG_COMMENT(EndAttack, "RATags.Events.Enemy.EndAttack", "Tag for enemy when it ends attacking")
 		}
 
 		namespace Player
