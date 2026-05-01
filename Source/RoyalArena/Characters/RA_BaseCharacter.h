@@ -41,6 +41,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Crash|Attributes")
 	void ResetAttributes();
+	
+	UPROPERTY(EditAnywhere, Category = "Crash|AI")
+	float SearchRange = 1000.f;
 
 protected:
 	void GiveStartupAbilities();

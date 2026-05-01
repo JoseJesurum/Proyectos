@@ -55,7 +55,7 @@ FName URA_BlueprintLibrary::GetHitDirectionName(const EHitDirection HitDirection
 	}
 }
 
-FClosestActorWithTagResult URA_BlueprintLibrary::FindClosestActorWithTag(UObject* WorldContextObject, const FVector& Origin, const FName& Tag)
+FClosestActorWithTagResult URA_BlueprintLibrary::FindClosestActorWithTag(UObject* WorldContextObject, const FVector& Origin, const FName& Tag, float SearchRange)
 {
 	TArray<AActor*> ActorsWithTag;
 
@@ -68,12 +68,21 @@ FClosestActorWithTagResult URA_BlueprintLibrary::FindClosestActorWithTag(UObject
 	for (AActor* Actor : ActorsWithTag)
 	{
 		if (!IsValid(Actor)) continue;
-
+		
 		ARA_BaseCharacter* BaseCharacter = Cast<ARA_BaseCharacter>(Actor);
-
+		
 		if (!IsValid(BaseCharacter) || !BaseCharacter->IsAlive()) continue;
-
+		
 		const float Distance = FVector::Dist(Origin, Actor->GetActorLocation());
+
+		if (ARA_BaseCharacter* SearchingCharacter = Cast<ARA_BaseCharacter>(WorldContextObject); IsValid(SearchingCharacter))
+		{
+			if (Distance > SearchingCharacter->SearchRange)
+			{
+				continue;
+			}
+			
+		}
 
 		if (Distance < ClosestDistance)
 		{

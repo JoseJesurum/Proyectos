@@ -68,7 +68,7 @@ void URA_WidgetComponent::InitializeAttributeDelegate()
 	if (!AttributeSet.IsValid())
 	{
 		UE_LOG(LogTemp, Error,
-			TEXT("URA_WidgetComponent::InitializeAttributeDelegate - AttributeSet inválido (NULL ou PendingKill)"));
+			TEXT("URA_WidgetComponent::InitializeAttributeDelegate - AttributeSet invï¿½lido (NULL ou PendingKill)"));
 		return;
 	}
 
@@ -98,10 +98,12 @@ void URA_WidgetComponent::BindWidgetToAttributeChanges(UWidget* WidgetObject, co
 	if (!IsValid(AttributeWidget)) return;
 
 	if (!AttributeWidget->MatchesAttributes(Pair)) return;
+	
+	AttributeWidget->AvatarActor = RoyalCharacter;
 
-	AttributeWidget->OnAttributeChanged(Pair, AttributeSet.Get());
+	AttributeWidget->OnAttributeChanged(Pair, AttributeSet.Get(), 0.f);
 
 	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(Pair.Key).AddLambda([this, AttributeWidget, &Pair](const FOnAttributeChangeData& AttributeChangeData) {
-		AttributeWidget->OnAttributeChanged(Pair, AttributeSet.Get());
+		AttributeWidget->OnAttributeChanged(Pair, AttributeSet.Get(), AttributeChangeData.OldValue);
 		});
 }
